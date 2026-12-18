@@ -22,15 +22,17 @@ def Fits (x : Nat → α) (u : Data) : Initial → Prop
   | .long => u.l=u.b
   | .forced => u.l=u.b ∧ ¬ u.Gap x u.first u.b
 
-def state (u : Data) (e : Nat) (f : Initial) : State :=
-  ⟨u.a,u.b,u.D,u.W e,u.g,f⟩
+/-- Subtract the same initial deficit δ from all later deficits.
+This restores d ≤ w without changing the increments between levels. -/
+def state (u : Data) (e δ : Nat) (f : Initial) : State :=
+  ⟨u.a,u.b,u.D-δ,u.W e,u.g,f⟩
 
 def Large (x : Nat → α) (e : Nat) (u v : Data) :=
   ∃ n, 0<n ∧ Step x e u v u.b u.a n ∧ v.S=u.S
 
 def Link (x : Nat → α) (e : Nat) (u v : Data) (f : Initial) :=
   ∃ g o, Fits x v g ∧ (o=.L → Large x e u v) ∧
-    NextTo (state u e f) o (state v e g)
+    ∀ δ, δ ≤ u.D → NextTo (state u e δ f) o (state v e δ g)
 
 theorem fits (x : Nat → α) (w : Level x e u) : ∃ f, Fits x u f := by
   rcases w.init with t|t
@@ -38,14 +40,15 @@ theorem fits (x : Nat → α) (w : Level x e u) : ∃ f, Fits x u f := by
   exact ⟨.long,t⟩
 
 theorem valid {f : Initial} (w : Level x e u) (tight : u.W e<u.b) (fit : Fits x u f) :
-    Valid (state u e f) := by
+    ∀ δ, e ≤ u.S + δ → Valid (state u e δ f) := by
+  intro δ paid
   obtain ⟨_,_,_,ps⟩ := w.firstPos
   have := ps.lower
   have := ps.size
   have := w.rest
   have := w.pos
   have := w.ord
-  have : u.D≤u.W e := by unfold Data.W;omega
+  have : u.D-δ≤u.W e := by unfold Data.W;omega
   cases f <;> simp only [Fits,state,Valid] at * <;> omega
 
 theorem Step.norm (s : Step x e u v a b n) (w : Level x e u) :
@@ -88,6 +91,7 @@ theorem Step.short (s : Step x e u v a b n) (w : Level x e u) (tight : u.W e<u.b
   have ra := s.A
   have rb := s.B
   have rd := s.D
+  have enough := w.enough
   have ne := s.q.ne
   have co := s.norm w
   have alt : (a=u.a ∧ b=u.b) ∨ (a=u.b ∧ b=u.a) := by
@@ -110,13 +114,13 @@ theorem Step.short (s : Step x e u v a b n) (w : Level x e u) (tight : u.W e<u.b
     by_cases k : n=0
     · have h0 : n*b=0 := by rw [k,Nat.zero_mul]
       refine ⟨.long,.s,hl,(by intro h; cases h),?_⟩
-      intro P hp
+      intro δ cap P hp
       simp only [state,Next] at hp ⊢
       apply Or.inl; refine ⟨?_,?_,?_,?_⟩
       all_goals first | omega | (convert hp using 2 <;> omega)
     have ml := Nat.le_mul_of_pos_left b (show 0<n by omega)
     refine ⟨.long,.S,hl,(by intro h; cases h),?_⟩
-    intro P hp
+    intro δ cap P hp
     simp only [state,Next] at hp ⊢
     apply Or.inr; apply Or.inr; apply Or.inl; refine ⟨n*b,?_,?_,?_,?_,?_,?_,?_⟩
     all_goals omega
@@ -130,13 +134,13 @@ theorem Step.short (s : Step x e u v a b n) (w : Level x e u) (tight : u.W e<u.b
     by_cases k : n=0
     · have h0 : n*b=0 := by rw [k,Nat.zero_mul]
       refine ⟨.long,.l,hl,(by intro h; cases h),?_⟩
-      intro P hp
+      intro δ cap P hp
       simp only [state,Next] at hp ⊢
       apply Or.inr; apply Or.inl; refine ⟨?_,?_,?_,?_⟩
       all_goals first | omega | (convert hp using 2 <;> omega)
     have ml := Nat.le_mul_of_pos_left b (show 0<n by omega)
     refine ⟨.long,.L,hl,(fun _ => s.big ha hb (by omega) hs),?_⟩
-    intro P hp
+    intro δ cap P hp
     simp only [state,Next] at hp ⊢
     apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inl; refine ⟨n*b,?_,?_,?_,?_,?_,?_⟩
     all_goals first | omega | (convert hp using 2 <;> omega)
@@ -158,12 +162,12 @@ theorem Step.short (s : Step x e u v a b n) (w : Level x e u) (tight : u.W e<u.b
     have rw0 : v.W e=u.W e+u.g+n*b := by unfold Data.W Data.first at *;omega
     by_cases nok : ¬ u.g+b<u.W e
     · refine ⟨.forced,.u,⟨hl,fun g => nok (four g)⟩,(by intro h; cases h),?_⟩
-      intro P hp
+      intro δ cap P hp
       simp only [state,Next] at hp ⊢
       apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inl; refine ⟨?_,?_,?_,?_,?_⟩
       all_goals first | omega | (convert hp using 2 <;> omega)
     · refine ⟨.long,.u,hl,(by intro h; cases h),?_⟩
-      intro P hp
+      intro δ cap P hp
       simp only [state,Next] at hp ⊢
       apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; refine ⟨?_,?_,?_,?_,?_,?_⟩
       all_goals omega
@@ -189,6 +193,7 @@ theorem Step.long (s : Step x e u v a b n) (w : Level x e u) (tight : u.W e<u.b)
   have ra := s.A
   have rb := s.B
   have rd := s.D
+  have enough := w.enough
   have ne := s.q.ne
   have co := s.norm w
   have alt : (a=u.a ∧ b=u.b) ∨ (a=u.b ∧ b=u.a) := by
@@ -206,13 +211,13 @@ theorem Step.long (s : Step x e u v a b n) (w : Level x e u) (tight : u.W e<u.b)
     by_cases k : n=0
     · have h0 : n*b=0 := by rw [k,Nat.zero_mul]
       refine ⟨.short,.l,hl,(by intro h; cases h),?_⟩
-      intro P hp
+      intro δ cap P hp
       simp only [state,Next] at hp ⊢
       apply Or.inr; apply Or.inr; apply Or.inl; refine ⟨?_,?_⟩
       all_goals first | omega | (convert hp using 2 <;> omega)
     have ml := Nat.le_mul_of_pos_left b (show 0<n by omega)
     refine ⟨.short,.L,hl,(fun _ => s.big ha hb (by omega) hs),?_⟩
-    intro P hp
+    intro δ cap P hp
     simp only [state,Next] at hp ⊢
     apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inl; refine ⟨n*b,?_,?_,?_,?_⟩
     all_goals first | omega | (convert hp using 2 <;> omega)
@@ -226,13 +231,13 @@ theorem Step.long (s : Step x e u v a b n) (w : Level x e u) (tight : u.W e<u.b)
     by_cases k : n=0
     · have h0 : n*b=0 := by rw [k,Nat.zero_mul]
       refine ⟨.long,.l,hl,(by intro h; cases h),?_⟩
-      intro P hp
+      intro δ cap P hp
       simp only [state,Next] at hp ⊢
       apply Or.inr; apply Or.inl; refine ⟨?_,?_,?_,?_⟩
       all_goals first | omega | (convert hp using 2 <;> omega)
     have ml := Nat.le_mul_of_pos_left b (show 0<n by omega)
     refine ⟨.long,.L,hl,(fun _ => s.big ha hb (by omega) hs),?_⟩
-    intro P hp
+    intro δ cap P hp
     simp only [state,Next] at hp ⊢
     apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inl; refine ⟨n*b,?_,?_,?_,?_,?_,?_,?_⟩
     all_goals first | omega | (convert hp using 2 <;> omega)
@@ -246,13 +251,13 @@ theorem Step.long (s : Step x e u v a b n) (w : Level x e u) (tight : u.W e<u.b)
     by_cases k : n=0
     · have h0 : n*b=0 := by rw [k,Nat.zero_mul]
       refine ⟨.long,.s,hl,(by intro h; cases h),?_⟩
-      intro P hp
+      intro δ cap P hp
       simp only [state,Next] at hp ⊢
       apply Or.inl; refine ⟨?_,?_,?_,?_⟩
       all_goals first | omega | (convert hp using 2 <;> omega)
     have ml := Nat.le_mul_of_pos_left b (show 0<n by omega)
     refine ⟨.long,.S,hl,(by intro h; cases h),?_⟩
-    intro P hp
+    intro δ cap P hp
     simp only [state,Next] at hp ⊢
     apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inl; refine ⟨n*b,?_,?_,?_,?_,?_,?_⟩
     all_goals first | omega | (convert hp using 2 <;> omega)
@@ -265,7 +270,7 @@ theorem Step.long (s : Step x e u v a b n) (w : Level x e u) (tight : u.W e<u.b)
     have k : 0<n := by by_contra hh; rw [show n=0 by omega,Nat.zero_mul] at hg;omega
     have ml := Nat.le_mul_of_pos_left b k
     refine ⟨.long,.S,hl,(by intro h; cases h),?_⟩
-    intro P hp
+    intro δ cap P hp
     simp only [state,Next] at hp ⊢
     apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inl; refine ⟨n*b,v.g,?_,?_,?_,?_,?_,?_,?_⟩
     all_goals first | omega | (convert hp using 2 <;> omega)
@@ -278,7 +283,7 @@ theorem Step.long (s : Step x e u v a b n) (w : Level x e u) (tight : u.W e<u.b)
     have rw0 : v.W e=u.W e+u.g+n*b := by unfold Data.W Data.first at *;omega
     have per := ps.period
     refine ⟨.long,.j,hl,(by intro h; cases h),?_⟩
-    intro P hp
+    intro δ cap P hp
     simp only [state,Next] at hp ⊢
     apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inl; refine ⟨?_,?_,?_,?_⟩
     all_goals first | omega | (convert hp using 2 <;> omega)
@@ -292,12 +297,12 @@ theorem Step.long (s : Step x e u v a b n) (w : Level x e u) (tight : u.W e<u.b)
     have rw0 : v.W e=u.W e+u.g+n*b := by unfold Data.W Data.first at *;omega
     by_cases nok : ¬ u.g+b<u.W e
     · refine ⟨.forced,.v,⟨hl,fun g => nok (four g)⟩,(by intro h; cases h),?_⟩
-      intro P hp
+      intro δ cap P hp
       simp only [state,Next] at hp ⊢
       apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inl; refine ⟨?_,?_,?_,?_,?_⟩
       all_goals first | omega | (convert hp using 2 <;> omega)
     · refine ⟨.long,.v,hl,(by intro h; cases h),?_⟩
-      intro P hp
+      intro δ cap P hp
       simp only [state,Next] at hp ⊢
       apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; refine ⟨?_,?_,?_,?_,?_,?_⟩
       all_goals omega
@@ -323,6 +328,7 @@ theorem Step.forced (s : Step x e u v a b n) (w : Level x e u) (_tight : u.W e<u
   have ra := s.A
   have rb := s.B
   have rd := s.D
+  have enough := w.enough
   have ne := s.q.ne
   have co := s.norm w
   have alt : (a=u.a ∧ b=u.b) ∨ (a=u.b ∧ b=u.a) := by
@@ -345,13 +351,13 @@ theorem Step.forced (s : Step x e u v a b n) (w : Level x e u) (_tight : u.W e<u
     by_cases k : n=0
     · have h0 : n*b=0 := by rw [k,Nat.zero_mul]
       refine ⟨.long,.l,hl,(by intro h; cases h),?_⟩
-      intro P hp
+      intro δ cap P hp
       simp only [state,Next] at hp ⊢
       apply Or.inr; apply Or.inl; refine ⟨?_,?_,?_,?_⟩
       all_goals first | omega | (convert hp using 2 <;> omega)
     have ml := Nat.le_mul_of_pos_left b (show 0<n by omega)
     refine ⟨.long,.L,hl,(fun _ => s.big ha hb (by omega) hs),?_⟩
-    intro P hp
+    intro δ cap P hp
     simp only [state,Next] at hp ⊢
     apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inl; refine ⟨n*b,?_,?_,?_,?_,?_,?_,?_⟩
     all_goals first | omega | (convert hp using 2 <;> omega)
@@ -365,13 +371,13 @@ theorem Step.forced (s : Step x e u v a b n) (w : Level x e u) (_tight : u.W e<u
     by_cases k : n=0
     · have h0 : n*b=0 := by rw [k,Nat.zero_mul]
       refine ⟨.long,.s,hl,(by intro h; cases h),?_⟩
-      intro P hp
+      intro δ cap P hp
       simp only [state,Next] at hp ⊢
       apply Or.inl; refine ⟨?_,?_,?_,?_⟩
       all_goals first | omega | (convert hp using 2 <;> omega)
     have ml := Nat.le_mul_of_pos_left b (show 0<n by omega)
     refine ⟨.long,.S,hl,(by intro h; cases h),?_⟩
-    intro P hp
+    intro δ cap P hp
     simp only [state,Next] at hp ⊢
     apply Or.inr; apply Or.inr; apply Or.inl; refine ⟨n*b,?_,?_,?_,?_,?_,?_⟩
     all_goals first | omega | (convert hp using 2 <;> omega)
@@ -393,12 +399,12 @@ theorem Step.forced (s : Step x e u v a b n) (w : Level x e u) (_tight : u.W e<u
     have rw0 : v.W e=u.W e+u.g+n*b := by unfold Data.W Data.first at *;omega
     by_cases nok : ¬ u.g+b<u.W e
     · refine ⟨.forced,.v,⟨hl,fun g => nok (four g)⟩,(by intro h; cases h),?_⟩
-      intro P hp
+      intro δ cap P hp
       simp only [state,Next] at hp ⊢
       apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inl; refine ⟨?_,?_,?_,?_,?_⟩
       all_goals first | omega | (convert hp using 2 <;> omega)
     · refine ⟨.long,.v,hl,(by intro h; cases h),?_⟩
-      intro P hp
+      intro δ cap P hp
       simp only [state,Next] at hp ⊢
       apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; refine ⟨?_,?_,?_,?_,?_,?_⟩
       all_goals omega

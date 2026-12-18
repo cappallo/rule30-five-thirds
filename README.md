@@ -24,6 +24,14 @@ The theorem gives $\rho(x)\ge 5/3$ for each of the following words.
 
 The hypothesis on the right side of the seed is unrestricted. `Five.singleton_center` specializes the two observations to a single black cell at the origin and $i=0$. Both observations still use the neighboring site. This gives no lower bound of 5/3 for the single center column in isolation. The result is a lower bound on a limsup. It gives neither equality nor a pointwise bound of $5n/3$ for every large $n$.
 
+### [Unbounded excess above five thirds](ADDITIVE.md)
+
+For both Rule 30 observations the graph of $p(n)$ rises arbitrarily far above the line $5n/3$. At every site and for any $B,N$, there exists $n\ge N$ with $3p(n)>5n+B$. See `Five.rule30_excess`, `Five.singleton_excess`, and the general result for words with delayed repetitions, `Five.delayed_excess`. The original slope bound for variable-length decoding remains in force.
+
+### [Logarithmic excess for the two Rule 30 observations](LOGARITHMIC.md)
+
+A separate paper argument gives $3p(n)-5n\ge 24\log_2 n-O(1)$ at arbitrarily large lengths, with a finite graph calculation for the numerical coefficient. [Scale.lean](FiveThirds/Scale.lean) proves the new return-distance lemmas and the bound on the ratio of the two return lengths under the arithmetic transitions. The full logarithmic theorem remains outside Lean.
+
 ## Rebuild
 
 Use Lean 4.35.0, selected by [lean-toolchain](lean-toolchain). [lakefile.toml](lakefile.toml) pins Mathlib to commit `56a005855ea17e0b0958f73ec801ae140b0a1679`. [lake-manifest.json](lake-manifest.json) pins its dependencies. From the unpacked directory, with Elan and Git installed, run
@@ -34,7 +42,7 @@ lake build FiveThirds
 lake env lean Audit.lean
 ```
 
-The first command obtains compiled Mathlib dependencies. No Rule30PrizeKit checkout, external solver, Python script, or manuscript file is needed. The arithmetic case proofs are included in the source. The build of the root module prints the axiom dependencies of all three exported results. See [VERIFICATION.md](VERIFICATION.md) for the local build record.
+The first command obtains compiled Mathlib dependencies. No Rule30PrizeKit checkout, external solver, Python script, or manuscript file is needed. The arithmetic case proofs are included in the source. The build of the root module prints the axiom dependencies of all six headline results. See [VERIFICATION.md](VERIFICATION.md) for the local build record.
 
 ## Palomar statement and proof
 
@@ -42,7 +50,7 @@ The first command obtains compiled Mathlib dependencies. No Rule30PrizeKit check
 
 Run `lake build Challenge Audit` to build both modules. The warning in Challenge is expected. Building both files alone does not perform the comparison. The Palomar preflight workflow runs the comparison separately.
 
-This submission retains the proof from [v1.0.0](https://github.com/cappallo/rule30-five-thirds/releases/tag/v1.0.0). [formalization.yaml](formalization.yaml) records its scope, sources, automation and review status. The repository is licensed under [CC BY 4.0](LICENSE). Cited works and external dependencies retain their own licenses.
+The Palomar submission used the proof from [v1.0.0](https://github.com/cappallo/rule30-five-thirds/releases/tag/v1.0.0). [formalization.yaml](formalization.yaml) records its scope, sources, automation and review status. The repository is licensed under [CC BY 4.0](LICENSE). Cited works and external dependencies retain their own licenses.
 
 ## Reading the proof
 
@@ -56,7 +64,7 @@ This submission retains the proof from [v1.0.0](https://github.com/cappallo/rule
 | [Branches](FiveThirds/Branches.lean) and [Coupling](FiveThirds/Coupling.lean) | Exclude two recurring positive run lengths by counting extra branches and regrouping the two possible pairings. |
 | [Transitions](FiveThirds/Transitions.lean), [Cuts](FiveThirds/Cuts.lean) and [Sequence](FiveThirds/Sequence.lean) | Map the word construction to integer constraints for each of seven transitions. |
 | [Elimination](FiveThirds/Elimination.lean) | Uses the finite case proofs in `Cutone*`, `Cuttwo*`, `Cutthree0`, `ProofThree`, and `Pieces/` to exclude an infinite sequence satisfying the extra margins. |
-| [Infinite](FiveThirds/Infinite.lean) | Derives the contradiction and the general theorem `delayed_fiveThirds`. Applies it to both observations. |
+| [Infinite](FiveThirds/Infinite.lean) | Derives `delayed_excess` and `delayed_fiveThirds`. Applies both to the two observations. |
 | [Weights](FiveThirds/Weights.lean), [Decoding](FiveThirds/Decoding.lean) | Establish the needed transfer through finite-window decoders with erasures. |
 | [Slope](FiveThirds/Slope.lean) | Converts the rational inequalities into the literal Mathlib `Filter.limsup` bound in the extended nonnegative reals, including infinite upper limits. |
 
@@ -66,7 +74,7 @@ The formal proof addresses the lower bound needed in the Rule 30 corollary. It a
 
 Two direct arguments shorten the path to this specific conclusion.
 
-1. A fixed integer offset absorbs the finitely many short matches. This gives strict inequalities in the return-word argument. The proof then uses a diverging margin along the infinite sequence of transitions and avoids a separate general classification theorem.
+1. The [additive extension](ADDITIVE.md) starts at a long marker. Each comparison is long or has a sufficiently late second start. This gives an arbitrarily large fixed saving in the return-word argument. The proof then uses a diverging margin along the infinite sequence of transitions and avoids a separate general classification theorem.
 2. For the decoder clause, a unique right-special block at selected lengths forces a common subblock in every sufficiently long window. Iterating this observation gives arbitrarily close upper and lower output counts in windows of one fixed length. An injection accounting for offsets inside output strings transfers the slope bound. This proves the required implication for a delayed output.
 
 The scope excludes the general sharpness constructions, irrationality-exponent results and the full classification of exceptional words.

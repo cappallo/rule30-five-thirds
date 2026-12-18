@@ -85,6 +85,65 @@ theorem Layout.third (f : Layout x u) (v : u.ok a) (w : u.Gap x u.first a)
   rw [f.shift,Nat.add_assoc,f.shift,← Nat.add_assoc]
   exact ((Same.symm w).trans g) i hi
 
+/-- The first mark either starts late or has a long short return.
+If both were small, its period a would give two long repetitions
+near the partial gap, forcing both parts of that gap to be almost H. -/
+theorem firstLevel (del : Delayed x) (low : Ceiling x) :
+    ∃ e u, Level x e u := by
+  obtain ⟨b,B,rate⟩ := show Ceiling x from low
+  let e := b+20
+  obtain ⟨E,sh⟩ := shifted del
+  obtain ⟨L,ll⟩ := lateMatch del (e+1)
+  obtain ⟨N,nn⟩ := del (e+1)
+  obtain ⟨K,kk⟩ := largeExcess del (2*e)
+  let M := B+N+2*K+20*(L+E+e+1)
+  have up : ∀ n, M ≤ n → 3*p x n+16 < 5*n+3*e := by
+    intro n l
+    have := rate n (by unfold M at l;omega)
+    unfold e; omega
+  obtain ⟨u,f,hn,pa,r,t⟩ := init del low e M up
+  have le := recurrent_le x u.H
+  have tot := f.total
+  have ord := f.ord
+  have init0 := f.init
+  obtain ⟨y,hy,g⟩ := f.cover _ (le_refl _) f.beginMark
+  have z := f.frontMarks hy g
+  have rem := f.offEq
+  have apos := f.pos
+  have lr := sharper z.tail sh (by omega) z.perLeft
+  have rr := sharper z.tail sh (by omega) z.perRight
+  have tmp := up u.H hn
+  have l : L ≤ u.S+u.a := by
+    unfold M at hn
+    unfold Data.ok at init0
+    omega
+  have be := kk z (f.third hy g) tot sh ((Nat.add_comm _ _).trans rem) (by unfold M at hn; omega)
+  refine ⟨e,u,f,fun n h => up n (by omega),initialReserve del f r,
+    Paid.mono pa (by omega),?_,by omega,?_,Or.inr t⟩
+  · intro i j n h w big
+    rcases big with large | large
+    · have := ll i j n (by omega) h w
+      omega
+    have := nn n i j (by unfold M at hn;omega) h w
+    omega
+  have := f.pos
+  omega
+
+theorem Level.offset (f : Level x e u) {y : Nat → α} {i j n : Nat}
+    (tail : ∀ t, x (u.S+t) = y (u.off+t))
+    (gap : i+u.a ≤ j) (m : Sharp.Match y i j n) :
+    n + u.off + e < u.S+j+2*(u.off-i) := by
+  let d := u.off-i
+  have := f.pos
+  have cmp : Same x (u.S+(i+d-u.off)) (u.S+(j+d-u.off)) (n-d) := by
+    intro t ht
+    rw [Nat.add_assoc, Nat.add_assoc, tail, tail]
+    rw [show u.off+(i+d-u.off+t)=i+(d+t) by omega,
+        show u.off+(j+d-u.off+t)=j+(d+t) by omega]
+    exact m _ (by omega)
+  have h := f.safe _ _ _ (by omega) cmp (.inl (by omega))
+  omega
+
 structure Pos (u : Data) (e y : Nat) : Prop where
   lower : u.b < 2*u.W e
   size : u.g < u.W e + u.a
@@ -106,17 +165,18 @@ theorem Level.position (f : Level x e u) (v : u.ok a) (w : u.Gap x u.first a) :
   unfold Data.ok at l
   have pos := f.pos
   have ord := f.ord
-  have m1 := sharper z.tail f.safe (by omega) z.left
-  have m2 := sharper z.tail f.safe (by omega) z.right
-  have m3 := sharper z.tail f.safe (by omega) z.perLeft
-  have m4 := sharper z.tail f.safe (by omega) z.perRight
+  have enough := f.enough
+  have m1 := f.offset z.tail (by omega) z.left
+  have m2 := f.offset z.tail (by omega) z.right
+  have m3 := f.offset z.tail (by omega) z.perLeft
+  have m4 := f.offset z.tail (by omega) z.perRight
   by_cases eq : u.l = a
-  · have := sharper z.tail f.safe (by omega) (z.extend eq)
+  · have := f.offset z.tail (by omega) (z.extend eq)
     constructor <;> unfold Data.W <;> omega
   rcases d eq with pq|qq
-  · have := sharper z.tail f.safe (by omega) pq
+  · have := f.offset z.tail (by omega) pq
     constructor <;> unfold Data.W <;> omega
-  · have := sharper z.tail f.safe (by omega) qq
+  · have := f.offset z.tail (by omega) qq
     constructor <;> unfold Data.W <;> omega
 
 theorem Level.firstPos (f : Level x e u) : ∃ y, u.ok y ∧ u.Gap x u.first y ∧ Pos u e y := by
@@ -189,7 +249,7 @@ theorem Maximal.noFull (q : Maximal x u a b n) (f : Level x e u)
   have run := Train.cons f.toLayout q.q g
     (show Train x u (i-b+b) b n by rw [Nat.sub_add_cancel (by omega)]; exact tr.take (by omega))
   have match0 := Train.same f.toLayout q.q run tr
-  have bound := f.safe _ _ _ (by omega) match0
+  have bound := f.safe _ _ _ (by omega) match0 (.inr (by omega))
   rw [Nat.succ_mul] at bound
   have := f.ord
   have := q.p
@@ -223,7 +283,7 @@ theorem Maximal.shortCost (q : Maximal x u a b n) (reg : Regular x u a b n)
     have match0 := Train.same f.toLayout q.q (st.2.1.take (show k ≤ k+1 by omega))
       (st.2.1.rest f.toLayout q.q)
     have := f.positive q.q
-    have bound := f.safe _ _ _ (by omega) match0
+    have bound := f.safe _ _ _ (by omega) match0 (.inr (by omega))
     have := f.total
     have := q.sum
     simp only [Nat.add_sub_cancel]
@@ -480,7 +540,7 @@ theorem runMatch (w : Level x e u) (q : Oriented x u a b)
     a+k*b < u.W e+u.g := by
   have b0 := w.positive q.q
   have m := Train.same w.toLayout q.q (h.take (show k≤k+1 by omega)) (h.rest w.toLayout q.q)
-  have := w.safe _ _ _ (by omega) m
+  have := w.safe _ _ _ (by omega) m (.inr (by omega))
   have := w.total
   have := q.sum
   unfold Data.W Data.first at *
@@ -500,7 +560,7 @@ theorem partialMatch (w : Level x e u) (q : Oriented x u a b)
     apply (m.take (m:=u.g) (by omega)).join
     rw [show u.first+(b-u.g)+u.g=u.first+b by omega]
     exact next
-  have := w.safe _ _ _ (by omega) full
+  have := w.safe _ _ _ (by omega) full (.inr (by omega))
   have := w.total
   have := q.sum
   unfold Data.W
@@ -620,7 +680,7 @@ theorem shiftFirst (w : Level x e u) (q : Maximal x u a b n) (c : PairCourses x 
   have eq := q.sum
   have tot := w.total
   refine .move l y rfl rfl rfl (by rw [hn,Nat.one_mul]) fl ?_ ?_
-  · have := w.safe _ _ _ (by omega) cmp
+  · have := w.safe _ _ _ (by omega) cmp (.inr (by omega))
     unfold Data.W;omega
   intro next
   change Same x (v.c v.b) (u.first+b) (a+(n+1)*b+(a+u.H)) at next
@@ -632,7 +692,7 @@ theorem shiftFirst (w : Level x e u) (q : Maximal x u a b n) (c : PairCourses x 
     apply (cmp.take (m:=u.g) (by omega)).join
     rw [show u.S+(a+b)+u.g=u.first+b+a by unfold Data.first;omega]
     exact copy
-  have := w.safe _ _ _ (by omega) big
+  have := w.safe _ _ _ (by omega) big (.inr (by omega))
   unfold Data.W;omega
 end Five
 end
@@ -764,6 +824,14 @@ theorem upgrade (w : Level x e u) (q : Maximal x u a b n) (reg : Regular x u a b
   have vr := f.total
   have sm := q.sum
   have D : v.D=u.D+n*b := by omega
+  have enough := w.enough
+  have lS : u.S ≤ v.S := by
+    cases z.act <;> unfold Data.first at * <;> omega
+  have la : u.a ≤ v.a := by
+    have := q.p
+    have := w.ord
+    unfold Data.ok at *
+    omega
   have paid : Paid x v.S (v.H+v.g+2) ∧ v.W e<v.b := by
     have same (h : v.S=u.S) (t : u.g≤v.g) :
         Paid x v.S (v.H+v.g+2) ∧ v.W e<v.b := by
@@ -793,7 +861,8 @@ theorem upgrade (w : Level x e u) (q : Maximal x u a b n) (reg : Regular x u a b
       have : u.W e+u.g < u.a+u.b := by omega
       unfold Data.W Data.first at *;omega
   have res := reserveStep w.toLayout q.p q.q q.ne q.dir q.quiet w.reserve sf D (by omega) (.inl (by omega))
-  exact ⟨v,q,z.act,H,A,by omega,D,⟨f,fun m hm => w.bound _ (by omega),res,paid.1,w.safe,
+  exact ⟨v,q,z.act,H,A,by omega,D,⟨f,fun m hm => w.bound _ (by omega),res,paid.1,
+    fun i j l hi t big => w.safe _ _ _ hi t (by omega), by omega,
     by have := paid.2;omega,.inl paid.2⟩,paid.2⟩
 
 theorem Step.free (s : Step x e u v a b n) (w : Level x e u)

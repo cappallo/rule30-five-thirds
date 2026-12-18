@@ -212,7 +212,7 @@ theorem startPair :
     rcases d.either hr with h|h <;> subst r
     · exact .inr ⟨e,g,y⟩
     have p := d.w.positive d.q
-    have eq := d.w.safe _ _ _ (show u.first<u.first+b by omega) ((Same.symm g).trans y)
+    have eq := d.w.safe _ _ _ (show u.first<u.first+b by omega) ((Same.symm g).trans y) (.inr (by omega))
     have := d.w.total
     have := d.p
     have := d.q
@@ -499,10 +499,12 @@ theorem regular (del : Delayed x) (w : Level x e u) (q : Maximal x u a b n) :
     have := w.init
     unfold Data.ok at *
     exact w.past.mono (by omega)
+  have enough := w.enough
   have W : v.W e=u.W e+(a+b) := by unfold Data.W;omega
   have w1 : v.W e<v.b := by omega
   have v0 : Level x e v :=
-    ⟨f,fun i hi => w.bound _ (by omega),rs,cost.mono (by omega),w.safe,by omega,.inl w1⟩
+    ⟨f,fun i hi => w.bound _ (by omega),rs,cost.mono (by omega),
+      fun _ _ _ lt cmp lim => w.safe _ _ _ lt cmp (by omega),by omega,by omega,.inl w1⟩
   exact auxiliaryFalse del v0 cost sm big sum (by omega) (by omega) (by omega)
 
 theorem Level.step (w : Level x e u) (del : Delayed x) :
