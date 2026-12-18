@@ -1,6 +1,7 @@
 module
 
 public import FiveThirds.Infinite
+public import FiveThirds.Scale
 public import FiveThirds.Slope
 
 @[expose] public section

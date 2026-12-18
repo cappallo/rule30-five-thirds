@@ -28,6 +28,10 @@ The hypothesis on the right side of the seed is unrestricted. `Five.singleton_ce
 
 For both Rule 30 observations the graph of $p(n)$ rises arbitrarily far above the line $5n/3$. At every site and for any $B,N$, there exists $n\ge N$ with $3p(n)>5n+B$. See `Five.rule30_excess`, `Five.singleton_excess`, and the general result for words with delayed repetitions, `Five.delayed_excess`. The original slope bound for variable-length decoding remains in force.
 
+### [Logarithmic excess for the two Rule 30 observations](LOGARITHMIC.md)
+
+A separate paper argument gives $3p(n)-5n\ge 24\log_2 n-O(1)$ at arbitrarily large lengths, with a finite graph calculation for the numerical coefficient. [Scale.lean](FiveThirds/Scale.lean) proves the new return-distance lemmas and the bound on the ratio of the two return lengths under the arithmetic transitions. The full logarithmic theorem remains outside Lean.
+
 ## Rebuild
 
 Use Lean 4.35.0, selected by [lean-toolchain](lean-toolchain). [lakefile.toml](lakefile.toml) pins Mathlib to commit `56a005855ea17e0b0958f73ec801ae140b0a1679`. [lake-manifest.json](lake-manifest.json) pins its dependencies. From the unpacked directory, with Elan and Git installed, run
