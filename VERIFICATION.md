@@ -1,5 +1,11 @@
 # Checking Corollary 11.3
 
+## Additive extension, 18 December 2026
+
+A local Lean 4.35.0 build of `FiveThirds` with the existing dependency checkouts passed. The three [additional theorems](ADDITIVE.md) and all three original root-module headlines reported exactly `[propext, Classical.choice, Quot.sound]`. The [source checksums](SHA256SUMS) apply to this revision. The archived log and the Palomar statement concern the original result.
+
+## Original verification
+
 The following report describes [v1.0.0](https://github.com/cappallo/rule30-five-thirds/releases/tag/v1.0.0). The Palomar submission keeps all 44 Lean files in that proof unchanged and adds a separate, statement-only Challenge module. Its one intentional placeholder is outside the proof's import graph. The current SHA256SUMS includes the challenge and comparator configuration.
 
 The 43 proof modules and the separate [short audit statement](Audit.lean) passed Lean 4.35.0 on 16 December 2026. Together they contain 29,544 lines including comments and generated arithmetic cases. The formal statement uses Mathlib's `Filter.limsup` in the extended nonnegative reals.

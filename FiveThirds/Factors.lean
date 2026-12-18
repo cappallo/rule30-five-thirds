@@ -35,6 +35,11 @@ slope strictly below 5/3. This also covers an infinite upper limit. -/
 def FiveThirds (x : Nat → α) :=
   ∀ a b : Nat, 3*a < 5*b → ∀ N : Nat, ∃ n, N < n ∧ a*n < b*p x n
 
+/-- An eventual constant upper bound for 3 p(n) − 5 n.
+This includes the boundary case in which the ratio tends to 5/3. -/
+def Ceiling (x : Nat → α) :=
+  ∃ B N : Nat, ∀ n, N ≤ n → 3*p x n < 5*n+B
+
 def Costs (x : Nat → α) :=
   ∀ K : Nat, ∃ N, ∀ n, N ≤ n → 3*p x n + K < 5*n
 
@@ -55,6 +60,10 @@ theorem costs (bad : ¬ FiveThirds x) : Costs x := by
   rw [Nat.mul_add, ← Nat.mul_assoc b 3,Nat.mul_comm b 3,
     ← Nat.mul_assoc b 5,Nat.mul_comm b 5]
   omega
+
+theorem Costs.ceiling (h : Costs x) : Ceiling x := by
+  obtain ⟨N,q⟩ := h 0
+  exact ⟨0,N,q⟩
 
 theorem block_eq : block x n i = block x n j ↔ Same x i j n :=
   ⟨fun h k hk => congrFun h ⟨k,hk⟩, fun h => funext fun k => h k k.isLt⟩
@@ -279,9 +288,9 @@ theorem increments (del : Delayed x) (n : Nat) : pR x n < pR x (n+1) := by
   have := hasBranch del n
   omega
 
-theorem oneInc (low : Costs x) (del : Delayed x) (l : Nat) :
+theorem oneInc (low : Ceiling x) (del : Delayed x) (l : Nat) :
     ∃ n, l ≤ n ∧ p x (n+1) = p x n + 1 := by
-  obtain ⟨N,hn⟩ := low 0
+  obtain ⟨B,N,hn⟩ := low
   let M := N+l
   apply Classical.byContradiction
   intro h
@@ -295,8 +304,8 @@ theorem oneInc (low : Costs x) (del : Delayed x) (l : Nat) :
       have t : p x (M+k+1) ≠ p x (M+k)+1 := fun eq => h ⟨_,by unfold M; omega,eq⟩
       rw [← Nat.add_assoc]
       omega
-  have := inc (6*M+1)
-  have := hn (M+(6*M+1)) (by unfold M; omega)
+  have := inc (6*M+B+1)
+  have := hn (M+(6*M+B+1)) (by unfold M; omega)
   omega
 end Five
 end
@@ -551,7 +560,7 @@ theorem Inc.raise (h : Inc x n) (del : Delayed x) (no : ¬ Bi x n) : Inc x (n+1)
   change (factors x (n+2)).card = (factors x (n+1)).card + 1
   omega
 
-theorem bispecial (low : Costs x) (del : Delayed x) (N : Nat) :
+theorem bispecial (low : Ceiling x) (del : Delayed x) (N : Nat) :
     ∃ n, N ≤ n ∧ Inc x n ∧ Bi x n := by
   obtain ⟨n,l,inc⟩ := oneInc low del N
   obtain ⟨i,j,pair⟩ := leftPair del n

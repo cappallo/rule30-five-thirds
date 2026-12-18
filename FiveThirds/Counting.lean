@@ -199,31 +199,24 @@ theorem Paid.mono (h : Paid x i n) (l : n ≤ m) : Paid x i m :=
   fun j hj t => h j hj (trim t 0 (by omega))
 
 structure Level (x : Nat → α) (e : Nat) (u : Data) : Prop extends Layout x u where
-  bound : ∀ n, u.H ≤ n → 3*p x n + (5*e+16) < 5*n
+  bound : ∀ n, u.H ≤ n → 3*p x n + 16 < 5*n + 3*e
   reserve : Reserve x u
   past : Paid x u.S (u.H+u.g+2)
-  safe : Shifted x e
+  safe : ∀ i j n, i < j → Same x i j n → (u.S+u.a ≤ j ∨ u.H ≤ n) → n+e < j
+  enough : e ≤ u.S+u.D
   room : u.W e < u.a+u.b
   slack : u.W e < u.b ∨ 3*u.W e < 2*u.H
 
-theorem firstLevel (del : Delayed x) (low : Costs x) :
-    ∃ e u, Level x e u := by
-  obtain ⟨e,he⟩ := shifted del
-  obtain ⟨N,hN⟩ := low (5*e+16)
-  obtain ⟨u,f,hn,pa,r,t⟩ := init del low e N
-  have := f.total
-  exact ⟨e,u,f,fun n h => hN n (by omega),initialReserve del f r,
-    Paid.mono pa (by omega),he,by omega,Or.inr t⟩
-
 theorem Level.charge (w : Level x e u) (bnd : u.H ≤ m) (bnd' : u.b ≤ m)
-    (before : Paid x (u.S+i) (m+2)) (sm : u.S+i+e ≤ m+2)
+    (before : Paid x (u.S+i) (m+2)) (sm : u.S+i ≤ m+2+e)
     (rate : k ≤ pile x u (m+2)) : 3*(u.W e+i+k) < 2*m := by
   have t := w.reserve (m+2) (by omega) (by omega)
   have co := w.bound (m+2) (by omega)
   have inj (r s : Nat) (l : r<s) (v : s < u.S+i) (q : Same x r s (m+2)) : False := by
-    have a := w.safe r s (m+2) l q
+    have a := w.safe r s (m+2) l q (.inr (by omega))
     omega
   have := spend before inj
+  have := w.enough
   unfold Data.W
   omega
 
