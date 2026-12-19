@@ -1,0 +1,58 @@
+1 0 : 0 remaining 0 longest 1
+2 0 : 0 remaining 0 longest 8
+3 3 : 13 remaining 0 longest 8
+3 4 : 13 remaining 0 longest 8
+3 5 : 13 remaining 0 longest 8
+3 6 : 13 remaining 0 longest 8
+3 7 : 13 remaining 0 longest 8
+3 8 : 13 remaining 0 longest 8
+3 9 : 13 remaining 0 longest 8
+3 10 : 13 remaining 0 longest 8
+3 11 : 13 remaining 0 longest 8
+3 12 : 13 remaining 0 longest 8
+4 3 : 106 remaining 0 longest 8
+4 4 : 106 remaining 0 longest 8
+4 5 : 106 remaining 0 longest 8
+4 6 : 106 remaining 0 longest 8
+4 7 : 106 remaining 0 longest 8
+4 8 : 106 remaining 0 longest 34
+4 9 : 106 remaining 0 longest 34
+4 10 : 106 remaining 0 longest 34
+4 11 : 106 remaining 0 longest 34
+5 3 : 441 24 0 remaining 0 longest 34
+5 4 : 441 192 0 remaining 0 longest 34
+5 5 : 441 784 0 remaining 0 longest 34
+5 6 : 441 2133 0 remaining 0 longest 34
+5 7 : 441 6838 0 remaining 0 longest 34
+5 8 : 441 16823 0 remaining 0 longest 34
+5 9 : 441 53530 0 remaining 0 longest 34
+5 10 : 441 167908 0 remaining 0 longest 34
+6 3 : 1160 24 0 remaining 0 longest 34
+6 4 : 1160 192 0 remaining 0 longest 34
+6 5 : 1160 784 84 remaining 0 longest 34
+6 6 : 1160 2133 717 remaining 0 longest 34
+6 7 : 1160 6838 0 remaining 0 longest 34
+6 8 : 1160 16823 2800 remaining 0 longest 41
+6 9 : 1160 53530 0 remaining 0 longest 41
+7 3 : 3756 24 0 remaining 0 longest 41
+7 4 : 3756 192 0 remaining 0 longest 41
+7 5 : 3756 784 0 remaining 0 longest 41
+7 6 : 3756 2133 0 remaining 0 longest 41
+7 7 : 3756 6838 0 remaining 0 longest 41
+7 8 : 3756 16823 340 remaining 0 longest 41
+8 3 : 9038 24 0 remaining 0 longest 41
+8 4 : 9038 192 880 remaining 0 longest 41
+8 5 : 9038 784 198 remaining 0 longest 41
+8 6 : 9038 2133 921 remaining 0 longest 46
+8 7 : 9038 6838 0 remaining 0 longest 46
+9 3 : 28683 24 0 remaining 0 longest 46
+9 4 : 28683 192 0 remaining 0 longest 46
+9 5 : 28683 784 0 remaining 0 longest 46
+9 6 : 28683 2133 0 remaining 0 longest 46
+10 3 : 89795 24 0 remaining 0 longest 46
+10 4 : 89795 192 53 remaining 0 longest 50
+10 5 : 89795 784 0 remaining 0 longest 50
+11 3 : 236868 24 0 remaining 0 longest 50
+11 4 : 236868 192 0 remaining 0 longest 50
+12 3 : 699635 24 0 remaining 0 longest 50
+tests 57 failed 0 cycle bound 50

@@ -1,6 +1,7 @@
 module
 
 public import FiveThirds.Infinite
+public import FiveThirds.Scale
 public import FiveThirds.Slope
 
 @[expose] public section
@@ -33,6 +34,9 @@ theorem singleton_center :
     (5:ℝ≥0∞)/3 ≤ rho (Mask singleton 0) ∧ (5:ℝ≥0∞)/3 ≤ rho (Pair singleton 0) :=
   ⟨(singleton_fiveThirds 0).1.limsup, (singleton_fiveThirds 0).2.limsup⟩
 
+#print axioms delayed_excess
+#print axioms rule30_excess
+#print axioms singleton_excess
 #print axioms delayed_lower_bound
 #print axioms rule30_five_thirds
 #print axioms singleton_center

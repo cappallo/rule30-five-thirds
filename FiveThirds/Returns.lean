@@ -288,7 +288,9 @@ def Gap (u : Data) (x : Nat → α) (z r : Nat) := Same x (u.c r) z (r+u.H)
 def last (u : Data) (x : Nat → α) (r : Nat) := x (u.c r+(r-1))
 def after (u : Data) (x : Nat → α) (r : Nat) := x (u.c r+u.H)
 def D (u : Data) := u.a+u.b-u.H
-def W (u : Data) (k : Nat) := u.S+u.D+k
+/-- Reserve k units of the delay for the counting estimates.
+At every level of the construction k ≤ S+D. -/
+def W (u : Data) (k : Nat) := u.S+u.D-k
 def first (u : Data) := u.S+u.g
 end Data
 
@@ -476,13 +478,14 @@ theorem seedLayout (h : Inc x n) (del : Delayed x) (bi : Bi x n)
     · exact ⟨a,.inl rfl,by rwa [ca]⟩
     · exact ⟨b,.inr rfl,by rwa [cb]⟩
 
-theorem init (del : Delayed x) (low : Costs x) (e N : Nat) :
+theorem init (del : Delayed x) (low : Ceiling x) (e N : Nat)
+    (rate : ∀ n, N ≤ n → 3*p x n+16 < 5*n+3*e) :
     ∃ u : Data, Layout x u ∧ N ≤ u.H ∧
       (∀ i, i < u.S → ¬ Alive x u.H (block x u.H i)) ∧
       u.a+u.b ≤ pR x u.H+1 ∧ 3*u.W e < 2*u.H := by
-  obtain ⟨K,hK⟩ := low (3*e+3)
-  obtain ⟨n,hn,h,bi⟩ := bispecial low del (N+K)
-  have bound := hK n (by omega)
+  obtain ⟨n,hn,h,bi⟩ := bispecial low del (N+3*e+2)
+  have bound := rate n (by omega)
+
   have ex : ∃ i, Alive x n (block x n i) := by
     obtain ⟨v,hv⟩ := late x n
     exact ⟨v,hv v (by omega)⟩
