@@ -28,9 +28,15 @@ The hypothesis on the right side of the seed is unrestricted. `Five.singleton_ce
 
 For both Rule 30 observations the graph of $p(n)$ rises arbitrarily far above the line $5n/3$. At every site and for any $B,N$, there exists $n\ge N$ with $3p(n)>5n+B$. See `Five.rule30_excess`, `Five.singleton_excess`, and the general result for words with delayed repetitions, `Five.delayed_excess`. The original slope bound for variable-length decoding remains in force.
 
-### [Logarithmic excess for the two Rule 30 observations](LOGARITHMIC.md)
+### [A stronger logarithmic bound for the two Rule 30 observations](WIDE_REPEATS.md)
 
-A separate paper argument gives $3p(n)-5n\ge 24\log_2 n-O(1)$ at arbitrarily large lengths, with a finite graph calculation for the numerical coefficient. [Scale.lean](FiveThirds/Scale.lean) proves the new return-distance lemmas and the bound on the ratio of the two return lengths under the arithmetic transitions. The full logarithmic theorem remains outside Lean.
+At every fixed site of every row with a leftmost black cell, at arbitrarily large lengths,
+
+$$
+  3p(n)-5n\ge 102\bigl(\log_2 n+\log_2\log_2 n\bigr)-O(1).
+$$
+
+This paper proof uses [the earlier logarithmic transfer](LOGARITHMIC.md) and a [finite moving-edge check](supplement/WIDE_EDGE.md). The improvement comes from comparing widely separated copies of the same transition between periodic stretches. [Scale.lean](FiveThirds/Scale.lean) proves the earlier return-distance lemmas and a ratio bound. The full quantitative theorem remains outside Lean.
 
 ## Rebuild
 

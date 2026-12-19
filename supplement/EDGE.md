@@ -30,7 +30,7 @@ Suppose $N>20U^2$, and continue to $R=d+\lceil U\rceil\le4U$. The assumption $N\
 
 Consider the three-letter signal at site $i$, and suppose its length-$n$ words at ages $t<j$ agree, with lag $r=j-t$. An adjacent-pair match implies the same hypothesis. We may assume $i\ge B$ by starting when the edge first reaches $i$. Removing a fixed prefix from the matched words, when necessary, changes only the additive constants.
 
-Let $J=j+i-B$. The signal determines cells at depths $0,\ldots,n$ west of $i$ on the initial date of each word. The first western neighbor is the next center bit XOR the gate, then iterate westward. Hence $n<J$ by the unmatched edges. Put $D=J-n$. When $r>D$, at the later age there are $r-D$ whites starting $D$ places from its edge, because those cells were strictly outside the earlier edge. By (1) with $q=1$,
+Let $J=j+i-B$. The signal determines cells at depths $0,\ldots,n-1$ west of $i$ on the initial date of each word. The first western neighbor is the next center bit XOR the gate, then iterate westward. Hence $n-1<J$ by the unmatched edges. Put $D=J-n+1$. When $r>D$, at the later age there are $r-D$ whites starting $D$ places from its edge, because those cells were strictly outside the earlier edge. By (1) with $q=1$,
 $$
                  r\le D+C'2^{D/h},\qquad j-n\ge h\log_2 r-O(1).        \tag{2}
 $$
@@ -39,7 +39,7 @@ For fixed $r$, the signal agrees with a temporal period of length $r$ across the
 $$
            (a,c)\longmapsto (\operatorname{shift}(a)\oplus(a\lor c),a)
 $$
-where the shift takes the next temporal bit. At the initial phase the iterates give the correct actual bits to depth $n$. There are at most $K=4^r$ states. Thus the row is spatially periodic, of period at most $K$, from westward depth $K$ to depth $n$. Apply (1) at the later age with the same $D=J-n$. For large $j$ the length is at most $2j+1$ and $K$ is fixed. This yields
+where the shift takes the next temporal bit. At the initial phase the iterates give the correct actual bits to depth $n-1$. There are at most $K=4^r$ states. Thus the row is spatially periodic, of period at most $K$, from westward depth $K$ to depth $n-1$. Apply (1) at the later age with the same $D=J-n+1$. For large $j$ the length is at most $2j+1$ and $K$ is fixed. This yields
 $$
                         j-n\ge h\log_2 n-O_r(1).                        \tag{3}
 $$

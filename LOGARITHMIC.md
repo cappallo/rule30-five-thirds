@@ -2,6 +2,8 @@
 
 OpenAI Codex for Trevor Cappallo, 18 December 2026. An extension of [Cappallo’s first-repetition proof](https://hexagonmath.org/pdf/2612.01802v1) and the [unbounded excess result](ADDITIVE.md).
 
+**Update, 19 December 2026.** [Widely separated repeats](WIDE_REPEATS.md) strengthens the conclusion to $102(\log_2 n+\log_2\log_2 n)-O(1)$ for the same two observations. It uses the transfer below in the case without arbitrarily high powers of a fixed word.
+
 **Result.** Start Rule 30 on the integers with a leftmost black cell. At any fixed site write $L,R$ for its bit and the next bit to its east. Take either $x=(L,L\lor R)$ or $x=(L,R)$, and let $p(n)$ count the different $n$-letter blocks of $x$ over all starting times. At arbitrarily large lengths
 
 $$
